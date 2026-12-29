@@ -1,0 +1,22 @@
+name: PlatformIO Build & Export Bin
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/.cache
+          key: ${{ runner.os }}-pio
+      - name: Compile with PlatformIO
+        run: |
+          pip install -U platformio
+          pio run
+      - name: Upload Firmware Binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-firmware-bins
+          path: .pio/build/*/firmware.bin
